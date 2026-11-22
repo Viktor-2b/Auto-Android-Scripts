@@ -8,6 +8,7 @@ def click_and_wait(
     key_name: Optional[str] = None,
     pos: Optional[Union[Tuple[float, float], list]] = None,
     timeout: float = 2.0,
+    pre_delay: float = 0.1,
     post_delay: float = 1.5,
     repeat_times: int = 1,
 ) -> bool:
@@ -18,11 +19,13 @@ def click_and_wait(
     :param key_name: 物理按键名称（如 "back", "home", "enter"），传入此值将忽略其他参数
     :param pos: 坐标元组 (x, y)，支持比例坐标(0~1)或绝对像素坐标。如 (0.5, 0.25)
     :param timeout: 等待元素出现的最大时长（秒）
+    :param pre_delay: 操作前停顿缓冲的时长（秒）
     :param post_delay: 操作后停顿缓冲的时长（秒）
     :param repeat_times: 重复次数
     :return: 成功执行返回 True，否则返回 False
     """
     for _ in range(repeat_times):
+        time.sleep(pre_delay)
         if key_name:
             print(f"🔙 执行物理按键操作: [{key_name}]...")
             d.press(key_name)

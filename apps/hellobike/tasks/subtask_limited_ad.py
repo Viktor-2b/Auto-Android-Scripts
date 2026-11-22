@@ -1,5 +1,5 @@
-from core import connect_device, back_to_app, click_and_wait
-from apps.hellobike.config import PACKAGE_NAME, HELLOBIKE_CLOSE_BTN
+from core import connect_device, click_and_wait
+from apps.hellobike.utils import back_to_hello, watch_double_ads
 
 
 def limited_ad(d):
@@ -9,10 +9,8 @@ def limited_ad(d):
     """
     click_and_wait(d, ui_obj=d(text="观看10秒广告领奖励金").right(textMatches="领任务|去浏览"))
     click_and_wait(d, ui_obj=d(text="去浏览"), post_delay=10.0)
-    back_to_app(d, PACKAGE_NAME)
-    click_and_wait(d, d(text="点击广告 再得"), post_delay=3.0)
-    back_to_app(d, PACKAGE_NAME)
-    click_and_wait(d, ui_obj=d(resourceId=HELLOBIKE_CLOSE_BTN))
+    back_to_hello(d)
+    watch_double_ads(d)
 
 if __name__ == "__main__":
     dev = connect_device()

@@ -1,19 +1,19 @@
 import time
 
-from core import connect_device, back_to_app, click_and_wait, scroll_by_ratio
-from apps.hellobike.config import PACKAGE_NAME as pkg
+from core import connect_device, click_and_wait, scroll_by_ratio
+from apps.hellobike.utils import back_to_hello
 
 
 def beetle_news(d):
     status_1 = d(textMatches=".*点击1次广告，继续倒计时.*")
     status_2 = d(textMatches=".*滑动1次页面.*")
     status_3 = d(textMatches=".*确认领取.*")
-    status_4 = d(textMatches=".*继续领取.*")
+    status_4 = d(textMatches=".*继续领取|继续完成.*")
 
     btn_confirm = d(resourceId="com.beetle.app:id/btn_confirm")
     btn_continue = d(text="继续领奖")
     btn_end = d(text="开心收下")
-    btn_continue_2 = d(text="继续领取")
+    btn_continue_2 = d(textMatches="^(继续领取|继续完成)$")
 
     while True:
         try:
@@ -28,7 +28,7 @@ def beetle_news(d):
             elif status_3.exists:
                 print("💡 状态3：确认领取...")
                 click_and_wait(d, ui_obj=btn_confirm)
-                back_to_app(d, pkg)
+                back_to_hello(d)
                 if btn_continue.wait(timeout=5.0):
                     click_and_wait(d, ui_obj=btn_continue)
                 else:
@@ -38,6 +38,8 @@ def beetle_news(d):
                 print("💡 状态4：重启任务...")
                 click_and_wait(d, ui_obj=btn_continue_2)
                 click_and_wait(d, pos=(0.5, 0.4))
+            else:
+                click_and_wait(d, key_name="back")
             time.sleep(1.5)
 
         except Exception as e:

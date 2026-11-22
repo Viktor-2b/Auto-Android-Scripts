@@ -1,7 +1,7 @@
 import time
 
-from core import connect_device, back_to_app, click_and_wait, scroll_by_ratio
-from apps.hellobike.config import PACKAGE_NAME as pkg
+from core import connect_device, click_and_wait, scroll_by_ratio
+from apps.hellobike.utils import back_to_hello
 
 
 def beetle_news(d):
@@ -37,7 +37,7 @@ def beetle_news(d):
             elif status_3.exists:
                 print("💡 状态3：确认领取...")
                 click_and_wait(d, ui_obj=btn_confirm)
-                back_to_app(d, pkg)
+                back_to_hello(d)
                 if btn_continue.wait(timeout=5.0):
                     click_and_wait(d, ui_obj=btn_continue)
                 else:

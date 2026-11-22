@@ -23,6 +23,9 @@ try:
         f.write(ui_tree_xml)
     print("✅ 完整的 UI 树数据已保存到 ui_tree_dump.xml！")
 
+    d.screenshot("../debug/screen.png")
+    print("✅ 屏幕截图已保存到 screen.png！")
+
     # --- 在 Python 本地解析 XML 提取文字 ---
     print("\n【当前屏幕上的文字有】：")
 
