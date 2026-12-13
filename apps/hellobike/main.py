@@ -1,8 +1,6 @@
 import sys
 from pathlib import Path
 
-from apps.hellobike.tasks import subtask_treasure_box
-
 # 确保脚本无论在 IDE 中还是在命令行子目录独立运行，都能正确检索到项目根目录
 PROJECT_ROOT = Path(__file__).resolve().parent.parent.parent
 if str(PROJECT_ROOT) not in sys.path:

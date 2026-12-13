@@ -74,7 +74,7 @@ def _load_daily_state(today_str: str) -> dict:
             data = json.loads(STATE_FILE.read_text(encoding="utf-8"))
             if isinstance(data, dict) and data.get("date") == today_str and isinstance(data.get("completed"), dict):
                 return data
-        except Exception:
+        except (OSError, ValueError):
             pass
     return {"date": today_str, "completed": {}}
 

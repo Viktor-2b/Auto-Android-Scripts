@@ -52,19 +52,21 @@ def _try_usb_fallback(target_port: int = 5555) -> Optional[str]:
     若有，则尝试自动下发 tcpip 端口切换并返回其序列号以便兜底直连。
     """
     try:
-        for dev in adbutils.adb.device_list():
-            serial = dev.serial
-            if ":" in serial or serial.startswith("emulator-"):
-                continue
-            print(f"🔌 检测到 USB 设备 ({serial})，尝试自动开启 tcpip:{target_port}...")
-            try:
-                dev.tcpip(target_port)
-                time.sleep(2.0)
-            except Exception as e:
-                print(f"⚠️ USB 开启 tcpip:{target_port} 失败（将尝试直接用 USB 连接）: {e}")
-            return serial
-    except Exception:
-        pass
+        devices = adbutils.adb.device_list()
+    except (adbutils.AdbError, OSError):
+        return None
+
+    for dev in devices:
+        serial = dev.serial
+        if ":" in serial or serial.startswith("emulator-"):
+            continue
+        print(f"🔌 检测到 USB 设备 ({serial})，尝试自动开启 tcpip:{target_port}...")
+        try:
+            dev.tcpip(target_port)
+            time.sleep(2.0)
+        except (adbutils.AdbError, OSError) as e:
+            print(f"⚠️ USB 开启 tcpip:{target_port} 失败（将尝试直接用 USB 连接）: {e}")
+        return serial
     return None
 
 
@@ -147,7 +149,7 @@ def connect_device(
     load_env()
 
     explicit_mode = device_addr is not None
-    explicit_addr = device_addr.strip() or None if explicit_mode else None
+    explicit_addr = device_addr.strip() or None if device_addr is not None else None
     ip_file = os.getenv("DEVICE_IP_FILE", "").strip() or None
 
     default_port = 5555
@@ -160,7 +162,6 @@ def connect_device(
     interval = max(1.0, retry_interval)
     deadline = time.monotonic() + max(0.0, max_wait)
     attempt = 0
-    last_error: Optional[Exception] = None
     last_logged_file_addr: Optional[str] = None
 
     while True:
@@ -191,14 +192,12 @@ def connect_device(
         if target_addr and ":" in target_addr:
             usb_serial = _try_usb_fallback(default_port)
             if usb_serial:
-                try:
-                    return _connect_once(target_addr)
-                except Exception:
+                for fallback_addr in (target_addr, usb_serial):
                     try:
-                        print(f"🔌 回退为直接通过 USB ({usb_serial}) 连接...")
-                        return _connect_once(usb_serial)
-                    except Exception as usb_err:
-                        last_error = usb_err
+                        return _connect_once(fallback_addr)
+                    except Exception as fallback_err:
+                        last_error = fallback_err
+                        print(f"⚠️ USB 兜底连接失败 ({fallback_addr}): {fallback_err}")
 
         remaining = deadline - time.monotonic()
         if remaining <= 0:
