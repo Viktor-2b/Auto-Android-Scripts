@@ -105,9 +105,9 @@ def run_daily(d):
     淘宝日常任务全流程
     """
     restart_app(d, PACKAGE_NAME)
-    click_and_wait(d, d(description="关闭按钮"))
 
     for _ in range(2):
+        click_and_wait(d, d(description="关闭按钮"), timeout=3.0)
         click_and_wait(d, d(description="我的淘宝"))
         if not d(description=VIP_NAME).wait(timeout=3.0):
             get_taobao_gold_coins(d)

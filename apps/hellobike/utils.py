@@ -14,6 +14,7 @@ def watch_double_ads(d):
     while double_btn.exists(timeout=3.0):
         click_and_wait(d, double_btn, post_delay=3.0)
         click_and_wait(d, key_name="back")
+        back_to_hello(d)
         if d(textMatches=".*Edge.*").exists():
             click_and_wait(d, key_name="back")
         elif d(className="android.widget.ImageView", clickable=True).exists():
@@ -22,5 +23,5 @@ def watch_double_ads(d):
     click_and_wait(d, ui_obj=d(resourceId=REWARD_CLOSE_BTN))
 
 if __name__ == "__main__":
-    d = connect_device()
-    watch_double_ads(d)
+    dev = connect_device()
+    watch_double_ads(dev)
