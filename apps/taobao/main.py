@@ -74,7 +74,7 @@ def buy_88vip_daily_item(d):
         click_and_wait(d, key_name="back", repeat_times=3)
 
 
-def buy_savings_card_daily_item(d, target_count=5, max_scrolls=6):
+def buy_savings_card_daily_item(d, target_count=5, max_scrolls=30):
     """
     淘宝省钱卡：自动处理过期免费领卡，领取满2.01减2并下单
     """
@@ -94,23 +94,21 @@ def buy_savings_card_daily_item(d, target_count=5, max_scrolls=6):
         click_and_wait(d, d(text="点击红包解锁"))
         print(f"🚀 开始执行【寻找 {target_count} 个省钱卡红包】任务...")
         scroll_count = 0
-        while scroll_count < max_scrolls:
+        while True:
             # 动态检测当前进度
             progress_node = d(textMatches=r"\d+/\d+")
             if progress_node.exists():
                 curr_progress = progress_node.get_text()
                 print(f"📊 当前红包收集进度: [{curr_progress}]")
-
-                if "/" in curr_progress:
-                    current_num, total_num = curr_progress.split("/")
-                    # 如果集齐 8 个最终是1元红包，跳过
-                    if total_num != str(target_count):
-                        click_and_wait(d, key_name="back", repeat_times=2)
-                        return
-                    # 如果集齐 5/5
-                    if current_num == total_num:
-                        print(f"🎉 太棒了！已成功集齐 {target_count} 个红包！")
-                        break
+                current_num, total_num = curr_progress.split("/")
+                # 如果集齐 8 个最终是1元红包，跳过
+                if total_num != str(target_count):
+                    click_and_wait(d, key_name="back", repeat_times=2)
+                    return
+                # 如果集齐 5/5
+                if current_num == total_num:
+                    print(f"🎉 太棒了！已成功集齐 {target_count} 个红包！")
+                    break
             # 检测当前屏幕是否有未点击的红包
             red_packet = d(resourceIdMatches=".*feeds-red-packet-task.*")
             if red_packet.exists(timeout=1.5):
@@ -122,18 +120,21 @@ def buy_savings_card_daily_item(d, target_count=5, max_scrolls=6):
                     continue
                 click_and_wait(d, red_packet)
                 click_and_wait(d, key_name="back")
-                # 点完退出来后，向下滑动翻过该商品，寻找下一个
+                # 点完退出来后先判断是否已集齐，避免最后一次多滑一屏
+                if d(text=f"{target_count}/{target_count}").exists():
+                    print(f"🎉 太棒了！已成功集齐 {target_count} 个红包！")
+                    break
+                # 向下滑动翻过该商品，寻找下一个
                 scroll_by_ratio(d, dy_ratio=-0.66)
                 continue
-            # 当前屏幕无红包，向下翻页巡航
-            print(f"⏬ 当前屏无红包，向下滑动巡航 (第 {scroll_count + 1}/{max_scrolls} 次)...")
-            scroll_by_ratio(d, dy_ratio=-0.66, post_delay=1.5)
-            scroll_count += 1
-            # 如果没找到重进一下
+            # 滑动前先判断次数上限，避免多滑一屏或无限循环
             if scroll_count >= max_scrolls:
-                click_and_wait(d, key_name="back")
-                click_and_wait(d, d(text="点击红包解锁"))
-                scroll_count = 0
+                print(f"⚠️ 已向下滑动 {max_scrolls} 次仍未集齐红包，跳过今日省钱卡任务")
+                click_and_wait(d, key_name="back", repeat_times=2)
+                return
+            scroll_count += 1
+            print(f"⏬ 当前屏无红包，向下滑动巡航 (第 {scroll_count}/{max_scrolls} 次)...")
+            scroll_by_ratio(d, dy_ratio=-0.66, post_delay=1.5)
         # 任务完成后的领取
         click_and_wait(d, d(text="领红包"))
         click_and_wait(d, d(text="限时领"))
